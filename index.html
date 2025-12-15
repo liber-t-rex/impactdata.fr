@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImpactData.fr - L'API de la Vérité Écologique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .cyber-bg {
+      background: #000000;
+      position: relative;
+    }
+    
+    .neon-glow {
+      box-shadow: 
+        0 0 20px rgba(20, 184, 166, 0.5),
+        0 0 40px rgba(20, 184, 166, 0.3),
+        inset 0 0 20px rgba(20, 184, 166, 0.1);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      box-shadow: 
+        0 8px 32px 0 rgba(0, 0, 0, 0.6),
+        inset 0 0 20px rgba(20, 184, 166, 0.03);
+      transition: all 0.3s ease;
+    }
+    
+    .glass-card:hover {
+      border-color: rgba(20, 184, 166, 0.6);
+      box-shadow: 
+        0 12px 48px 0 rgba(20, 184, 166, 0.3),
+        inset 0 0 30px rgba(20, 184, 166, 0.1);
+      transform: translateY(-4px);
+    }
+    
+    .neon-text-teal {
+      color: #14b8a6;
+      text-shadow: 0 0 10px rgba(20, 184, 166, 0.8), 0 0 20px rgba(20, 184, 166, 0.5);
+    }
+    
+    .neon-text-green {
+      color: #10b981;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+    
+    .data-grid-bg {
+      background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(20, 184, 166, 0.03) 40px, rgba(20, 184, 166, 0.03) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(20, 184, 166, 0.03) 40px, rgba(20, 184, 166, 0.03) 41px);
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { 
+        box-shadow: 0 0 20px rgba(20, 184, 166, 0.5), 0 0 40px rgba(20, 184, 166, 0.3);
+        opacity: 1;
+      }
+      50% { 
+        box-shadow: 0 0 30px rgba(20, 184, 166, 0.8), 0 0 60px rgba(20, 184, 166, 0.5);
+        opacity: 0.9;
+      }
+    }
+    
+    .kpi-card {
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    
+    @keyframes dataStream {
+      0% { transform: translateX(-100%); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+    
+    .data-stream {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #14b8a6, transparent);
+      animation: dataStream 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .score-meter {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #10b981 0deg 330deg,
+        rgba(255, 255, 255, 0.1) 330deg 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .score-meter::before {
+      content: '';
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #0a0e27;
+    }
+    
+    .score-value {
+      position: relative;
+      z-index: 1;
+      font-size: 32px;
+      font-weight: bold;
+      color: #10b981;
+    }
+    
+    .api-flow-line {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawLine 2s ease-out forwards;
+    }
+    
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    .tier-badge {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(16, 185, 129, 0.2));
+      border: 2px solid rgba(20, 184, 166, 0.5);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #14b8a6;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto cyber-bg data-grid-bg">
+   <div class="min-h-full"><!-- Data streams background animation -->
+    <div class="data-stream" style="top: 10%; width: 60%; animation-delay: 0s;"></div>
+    <div class="data-stream" style="top: 30%; width: 40%; animation-delay: 1.5s;"></div>
+    <div class="data-stream" style="top: 60%; width: 50%; animation-delay: 3s;"></div>
+    <div class="data-stream" style="top: 85%; width: 70%; animation-delay: 4.5s;"></div><!-- Hero Section -->
+    <div class="relative py-20">
+     <div class="container mx-auto px-6"><!-- Floating API Icon -->
+      <div class="flex justify-center mb-8">
+       <div class="floating">
+        <svg width="120" height="120" viewbox="0 0 120 120"><!-- Central Core --> <circle cx="60" cy="60" r="35" fill="none" stroke="#14b8a6" stroke-width="2" class="neon-glow" /> <circle cx="60" cy="60" r="25" fill="rgba(20, 184, 166, 0.2)" /> <!-- Data nodes --> <circle cx="60" cy="20" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" repeatcount="indefinite" />
+         </circle> <circle cx="95" cy="40" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" begin="0.3s" repeatcount="indefinite" />
+         </circle> <circle cx="95" cy="80" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" begin="0.6s" repeatcount="indefinite" />
+         </circle> <circle cx="60" cy="100" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" begin="0.9s" repeatcount="indefinite" />
+         </circle> <circle cx="25" cy="80" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" begin="1.2s" repeatcount="indefinite" />
+         </circle> <circle cx="25" cy="40" r="8" fill="#10b981">
+          <animate attributename="opacity" values="1;0.5;1" dur="2s" begin="1.5s" repeatcount="indefinite" />
+         </circle> <!-- Connecting lines --> <line x1="60" y1="25" x2="60" y2="35" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <line x1="88" y1="45" x2="78" y2="52" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <line x1="88" y1="75" x2="78" y2="68" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <line x1="60" y1="95" x2="60" y2="85" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <line x1="32" y1="75" x2="42" y2="68" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <line x1="32" y1="45" x2="42" y2="52" stroke="#14b8a6" stroke-width="2" opacity="0.6" /> <!-- Center icon --> <text x="60" y="68" text-anchor="middle" fill="#14b8a6" font-size="24" font-weight="bold">
+          API
+         </text>
+        </svg>
+       </div>
+      </div>
+      <div class="text-center mb-4"><span class="inline-block bg-green-900 bg-opacity-30 border-2 border-green-500 rounded-full px-6 py-2 text-sm font-bold neon-text-green"> 🌍 Circular-OpenSource </span>
+      </div>
+      <h1 id="main-title" class="text-7xl font-bold text-center mb-6 text-white"><span class="neon-text-teal">Impact</span>Data<span class="neon-text-teal">.fr</span></h1>
+      <p id="hero-tagline" class="text-3xl text-center mb-8 neon-text-green font-bold">L'API de la Vérité Écologique</p>
+      <p class="text-xl text-center text-gray-400 max-w-4xl mx-auto mb-12">L'Infrastructure de Souveraineté Européenne qui remplace le marketing vert par la preuve numérique en temps réel</p><!-- KPI Cards -->
+      <div class="grid md:grid-cols-4 gap-6 max-w-7xl mx-auto mb-16">
+       <div class="glass-card rounded-xl p-6 kpi-card">
+        <div class="text-center">
+         <div class="score-meter mx-auto mb-4"><span class="score-value">A+</span>
+         </div>
+         <p class="text-sm text-gray-400 uppercase tracking-wider mb-2">Carbon Score</p>
+         <p class="text-lg font-bold neon-text-green">Certifié ADEME</p>
+        </div>
+       </div>
+       <div class="glass-card rounded-xl p-6 kpi-card" style="animation-delay: 0.2s;">
+        <div class="text-center">
+         <div class="relative mx-auto mb-4" style="width: 120px; height: 120px;">
+          <svg width="120" height="120" viewbox="0 0 120 120" class="transform -rotate-90"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8" /> <circle cx="60" cy="60" r="50" fill="none" stroke="#14b8a6" stroke-width="8" stroke-dasharray="314" stroke-dashoffset="25" class="neon-glow">
+            <animate attributename="stroke-dashoffset" from="314" to="25" dur="2s" fill="freeze" />
+           </circle>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl font-bold neon-text-teal">92%</span>
+          </div>
+         </div>
+         <p class="text-sm text-gray-400 uppercase tracking-wider mb-2">ESG Compliance</p>
+         <p class="text-lg font-bold text-white">CSRD Ready</p>
+        </div>
+       </div>
+       <div class="glass-card rounded-xl p-6 kpi-card" style="animation-delay: 0.4s;">
+        <div class="text-center">
+         <div class="relative mx-auto mb-4" style="width: 120px; height: 120px;">
+          <div class="absolute inset-0 rounded-full border-4 border-green-500 flex items-center justify-center neon-glow">
+           <svg width="80" height="80" viewbox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="rgba(16, 185, 129, 0.2)" /> <path d="M25 40 L35 50 L55 30" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+             <animate attributename="stroke-dasharray" from="0 100" to="100 0" dur="1s" fill="freeze" />
+             <animate attributename="stroke-dashoffset" from="100" to="0" dur="1s" fill="freeze" />
+            </path>
+           </svg>
+          </div>
+         </div>
+         <p class="text-sm text-gray-400 uppercase tracking-wider mb-2">Open Source</p>
+         <p class="text-2xl font-bold neon-text-green">100% Gratuit</p>
+        </div>
+       </div>
+       <div class="glass-card rounded-xl p-6 kpi-card" style="animation-delay: 0.6s;">
+        <div class="text-center">
+         <div class="relative mx-auto mb-4" style="width: 120px; height: 120px;">
+          <svg width="120" height="120" viewbox="0 0 120 120"><defs>
+            <lineargradient id="moneyGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+             <stop offset="0%" style="stop-color:#14b8a6;stop-opacity:1" />
+             <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+            </lineargradient>
+           </defs> <circle cx="60" cy="60" r="50" fill="rgba(20, 184, 166, 0.1)" stroke="url(#moneyGlow)" stroke-width="3" class="neon-glow" /> <text x="60" y="70" text-anchor="middle" fill="#14b8a6" font-size="28" font-weight="bold" class="neon-text-teal">
+            €
+           </text> <circle cx="60" cy="30" r="3" fill="#10b981">
+            <animate attributename="cy" values="30;90;30" dur="2s" repeatcount="indefinite" />
+            <animate attributename="opacity" values="1;0;1" dur="2s" repeatcount="indefinite" />
+           </circle>
+          </svg>
+         </div>
+         <p class="text-3xl font-bold neon-text-teal mb-1">€2.5B</p>
+         <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">Impact Investment</p>
+         <p class="text-lg font-bold neon-text-green">Unlocked</p>
+        </div>
+       </div>
+      </div><!-- Infrastructure Statement -->
+      <div class="max-w-5xl mx-auto">
+       <div class="glass-card rounded-2xl p-10 neon-glow">
+        <h2 class="text-4xl font-bold text-center mb-6 neon-text-teal">L'Infrastructure de <span class="neon-text-green">Souveraineté Open Source</span></h2>
+        <p class="text-xl text-gray-300 leading-relaxed text-center">ImpactData.fr est l'API gratuite et open source qui remplace le marketing vert par la <strong class="neon-text-green">preuve numérique en temps réel</strong>. Un service d'utilité publique fourni gratuitement aux professionnels grâce à l'Open Source France pour décarboner l'industrie de demain.</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-teal-500 to-transparent opacity-30"></div><!-- The Problem Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-6xl mx-auto">
+       <div class="glass-card rounded-2xl p-10 border-2 border-red-500 mb-12">
+        <h2 class="text-5xl font-bold text-center mb-8 neon-text-teal">⚠️ Le Problème : <span class="text-red-400">La Crise de Confiance</span></h2><!-- COVID Trauma -->
+        <div class="mb-12">
+         <h3 class="text-3xl font-bold mb-6 text-red-400">🦠 Le Traumatisme COVID-19</h3>
+         <div class="glass-card rounded-xl p-8 bg-red-900 bg-opacity-10 border-red-500">
+          <p class="text-xl text-gray-200 leading-relaxed mb-4"><strong class="text-white">Mars 2020 :</strong> La France, 6ème puissance mondiale, se retrouve incapable de fournir <strong>masques, paracétamol et respirateurs</strong>. Pourquoi ?</p>
+          <p class="text-lg text-gray-300 leading-relaxed mb-6">Un problème de <strong class="text-red-400">visibilité catastrophique</strong>. L'État ignorait son propre tissu industriel. Il ne savait pas qu'une PME en Auvergne produisait du textile filtrant ou qu'un artisan breton pouvait usiner des respirateurs.</p>
+          <div class="bg-black bg-opacity-40 rounded-lg p-6 border border-red-500">
+           <p class="text-2xl font-bold text-center text-red-400 mb-2">Aveuglement = Dépendance</p>
+           <p class="text-2xl font-bold text-center text-red-400">Dépendance = Fragilité</p>
+          </div>
+         </div>
+        </div><!-- 2026 Wall -->
+        <div class="mb-12">
+         <h3 class="text-3xl font-bold mb-6 text-orange-400">📊 Le Mur de la Donnée 2026</h3>
+         <p class="text-lg text-gray-300 mb-6">Depuis, les réglementations explosent :</p>
+         <div class="grid md:grid-cols-2 gap-6 mb-8">
+          <div class="glass-card rounded-xl p-6 border-orange-500">
+           <h4 class="font-bold text-xl text-orange-400 mb-3">🏢 CSRD</h4>
+           <p class="text-gray-300 text-sm">15k+ entreprises + toutes collectivités doivent prouver conformité RSE de <strong>TOUS les fournisseurs</strong></p>
+          </div>
+          <div class="glass-card rounded-xl p-6 border-orange-500">
+           <h4 class="font-bold text-xl text-orange-400 mb-3">🍽️ Loi EGALIM</h4>
+           <p class="text-gray-300 text-sm">20% bio/local obligatoire en cantines publiques</p>
+          </div>
+          <div class="glass-card rounded-xl p-6 border-orange-500">
+           <h4 class="font-bold text-xl text-orange-400 mb-3">🌍 Loi Climat</h4>
+           <p class="text-gray-300 text-sm">Décarbonation accélérée pour toutes collectivités &gt;50k habitants</p>
+          </div>
+          <div class="glass-card rounded-xl p-6 border-orange-500">
+           <h4 class="font-bold text-xl text-orange-400 mb-3">🇪🇺 Taxonomie Européenne</h4>
+           <p class="text-gray-300 text-sm">Traçabilité complète de l'impact environnemental</p>
+          </div>
+         </div>
+         <div class="glass-card rounded-xl p-8 bg-red-900 bg-opacity-20 border-2 border-red-500">
+          <h4 class="text-2xl font-bold text-red-400 mb-4 text-center">Le Chaos Actuel</h4>
+          <p class="text-gray-200 leading-relaxed text-center mb-4">Excel mélangé, certificats Bio périmés, SIRET oubliés, déclarations non vérifiées. <strong>Impossible de vérifier 1000 fournisseurs manuellement.</strong></p>
+          <p class="text-xl font-bold text-center text-red-400">Risque : Amendes + "Name &amp; Shame" + Greenwashing</p>
+         </div>
+        </div>
+        <div class="glass-card rounded-xl p-8 bg-yellow-900 bg-opacity-10 border-2 border-yellow-500">
+         <p class="text-lg text-gray-200 leading-relaxed text-center">Pourtant <strong class="neon-text-teal">la donnée existe</strong>. Elle dort dans les serveurs de l'État (ADEME, INAO, INSEE, BODACC, EGAPRO) et chez les certificateurs privés. Mais elle est <strong class="text-yellow-400">silotée, statique et inaccessible</strong>.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-30"></div><!-- The Solution Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-6xl mx-auto">
+       <div class="text-center mb-12">
+        <h2 class="text-5xl font-bold mb-4 neon-text-teal">✅ Notre Solution : <span class="neon-text-green">La Triangulation de la Preuve</span></h2>
+       </div><!-- The Motor -->
+       <div class="glass-card rounded-2xl p-10 mb-12 neon-glow">
+        <h3 class="text-3xl font-bold mb-8 text-center neon-text-teal">⚙️ Le Moteur : 10 Bases de Données d'État en Temps Réel</h3>
+        <div class="flex items-center justify-center mb-8">
+         <svg viewbox="0 0 900 200" class="w-full max-w-4xl"><!-- Input --> <rect x="20" y="70" width="150" height="60" rx="8" fill="rgba(20, 184, 166, 0.3)" stroke="#14b8a6" stroke-width="2" /> <text x="95" y="95" text-anchor="middle" fill="#14b8a6" font-size="14" font-weight="bold">
+           INPUT
+          </text> <text x="95" y="115" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">
+           📋 Un SIRET
+          </text> <!-- Arrow 1 --> <path d="M170 100 L280 100" stroke="#10b981" stroke-width="3" fill="none" class="api-flow-line" /> <polygon points="280,100 270,95 270,105" fill="#10b981" /> <!-- Processing --> <rect x="280" y="70" width="180" height="60" rx="8" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="2" /> <text x="370" y="95" text-anchor="middle" fill="#10b981" font-size="14" font-weight="bold">
+           TRAITEMENT
+          </text> <text x="370" y="115" text-anchor="middle" fill="#fff" font-size="14">
+           Algorithme de synthèse
+          </text> <!-- Arrow 2 --> <path d="M460 100 L570 100" stroke="#10b981" stroke-width="3" fill="none" class="api-flow-line" style="animation-delay: 0.5s;" /> <polygon points="570,100 560,95 560,105" fill="#10b981" /> <!-- Output --> <rect x="570" y="50" width="280" height="100" rx="8" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="2" /> <text x="710" y="75" text-anchor="middle" fill="#10b981" font-size="14" font-weight="bold">
+           OUTPUT
+          </text> <text x="710" y="95" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">
+           Score Risque RSE /100
+          </text> <text x="710" y="115" text-anchor="middle" fill="#fff" font-size="12">
+           + Preuves Officielles
+          </text> <text x="710" y="135" text-anchor="middle" fill="#14b8a6" font-size="11" font-style="italic">
+           ⚡ Instantané
+          </text>
+         </svg>
+        </div>
+        <div class="bg-black bg-opacity-40 rounded-xl p-6 text-center border border-teal-500">
+         <p class="text-2xl font-bold neon-text-green">3 heures de recherche manuelle = Instantané avec ImpactData</p>
+        </div>
+       </div><!-- Three Tiers -->
+       <div class="mb-12">
+        <h3 class="text-3xl font-bold mb-8 text-center text-white">🔗 Three Tiers de Connexion API</h3>
+        <div class="grid md:grid-cols-3 gap-8"><!-- Tier 1 -->
+         <div class="glass-card rounded-xl p-6">
+          <div class="tier-badge inline-block mb-4">
+           Tier 1
+          </div>
+          <h4 class="text-2xl font-bold mb-4 neon-text-teal">Identité &amp; Finances</h4>
+          <ul class="space-y-3 text-gray-300">
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>Agence Bio</strong> (certificats biologiques)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>INAO</strong> (AOC/IGP - labels alimentaires)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>INSEE</strong> (Santé structurelle)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>BODACC</strong> (Faillites et redressements)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>RGE</strong> (Éco-rénovation)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>Kbis</strong> (Statut juridique)</span></li>
+          </ul>
+         </div><!-- Tier 2 -->
+         <div class="glass-card rounded-xl p-6">
+          <div class="tier-badge inline-block mb-4">
+           Tier 2
+          </div>
+          <h4 class="text-2xl font-bold mb-4 neon-text-teal">Environnement</h4>
+          <ul class="space-y-3 text-gray-300">
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>ADEME</strong> (Bilans Carbone officiels)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>GÉORISQUES</strong> (Vulnérabilités climatiques)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>SYDEREP</strong> (Éco-taxe déchets)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>Enedis/RTE</strong> (Données énergétiques réelles des usines - à venir)</span></li>
+          </ul>
+         </div><!-- Tier 3 -->
+         <div class="glass-card rounded-xl p-6">
+          <div class="tier-badge inline-block mb-4">
+           Tier 3
+          </div>
+          <h4 class="text-2xl font-bold mb-4 neon-text-teal">Social</h4>
+          <ul class="space-y-3 text-gray-300">
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>EGAPRO</strong> (Égalité femmes/hommes)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span><strong>MARCHÉ INCLUSION</strong> (Entreprises adaptées, SIAE)</span></li>
+           <li class="flex items-start"><span class="text-green-400 mr-2">✓</span> <span>Données apprentissage et formation</span></li>
+          </ul>
+         </div>
+        </div>
+       </div><!-- Score Impact -->
+       <div class="glass-card rounded-2xl p-10 neon-glow">
+        <h3 class="text-3xl font-bold mb-6 text-center neon-text-green">🔒 Le Score Impact : Infalsifiable</h3>
+        <p class="text-lg text-gray-200 leading-relaxed mb-6 text-center max-w-4xl mx-auto">Notre algorithme croise des <strong>milliards de points de données</strong> pour générer :</p>
+        <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+         <div class="glass-card rounded-xl p-6 bg-teal-900 bg-opacity-20 border-2 border-teal-500">
+          <h4 class="text-xl font-bold neon-text-teal mb-3">📋 Passeport Produit</h4>
+          <p class="text-gray-300 text-sm">Origine certifiée, carbone, labels</p>
+         </div>
+         <div class="glass-card rounded-xl p-6 bg-green-900 bg-opacity-20 border-2 border-green-500">
+          <h4 class="text-xl font-bold neon-text-green mb-3">🏢 Profil Entreprise</h4>
+          <p class="text-gray-300 text-sm">Score RSE global, risques détectés, pérennité financière</p>
+         </div>
+        </div>
+        <div class="mt-8 bg-black bg-opacity-60 rounded-xl p-6 text-center border-2 border-green-500">
+         <p class="text-2xl font-bold text-white mb-2">Ce qui était <span class="text-red-400">marketing vert</span> = Devient <span class="neon-text-green">preuve numérique</span></p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-30"></div><!-- Business Model Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-6xl mx-auto">
+       <div class="text-center mb-12">
+        <h2 class="text-5xl font-bold mb-4 neon-text-teal">🆓 Le Modèle : <span class="neon-text-green">Gratuit &amp; Open Source</span></h2>
+        <p class="text-xl text-gray-300 max-w-4xl mx-auto">Un service d'utilité publique financé par l'Open Source France pour garantir un accès libre et équitable aux données d'impact.</p>
+       </div>
+       <div class="glass-card rounded-2xl p-10 mb-12 neon-glow">
+        <h3 class="text-3xl font-bold mb-6 text-center neon-text-green">🌍 Pour Qui ?</h3>
+        <div class="grid md:grid-cols-3 gap-6">
+         <div class="bg-black bg-opacity-40 rounded-xl p-6 border border-teal-500">
+          <div class="text-4xl mb-3 text-center">
+           🏛️
+          </div>
+          <h4 class="text-xl font-bold neon-text-teal mb-3 text-center">Secteur Public</h4>
+          <p class="text-gray-300 text-sm text-center">Collectivités, administrations, services publics</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-xl p-6 border border-green-500">
+          <div class="text-4xl mb-3 text-center">
+           🏢
+          </div>
+          <h4 class="text-xl font-bold neon-text-green mb-3 text-center">Entreprises</h4>
+          <p class="text-gray-300 text-sm text-center">PME, ETI, Startups, Artisans</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-xl p-6 border border-purple-500">
+          <div class="text-4xl mb-3 text-center">
+           🛒
+          </div>
+          <h4 class="text-xl font-bold text-purple-400 mb-3 text-center">Marketplaces</h4>
+          <p class="text-gray-300 text-sm text-center">Plateformes, E-commerce, Retailers</p>
+         </div>
+        </div>
+        <div class="mt-8 bg-green-900 bg-opacity-30 rounded-xl p-6 text-center border-2 border-green-500">
+         <p class="text-2xl font-bold neon-text-green">Accès 100% Gratuit • APIs Ouvertes • Code Source Libre</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-teal-500 to-transparent opacity-30"></div><!-- KPI & Metrics Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-7xl mx-auto">
+       <div class="text-center mb-12">
+        <h2 class="text-5xl font-bold mb-6 neon-text-teal">📊 Les KPI &amp; Metrics : <span class="neon-text-green">Mesurer l'Industrie Verte de Demain</span></h2>
+       </div><!-- KPI Grid -->
+       <div class="grid lg:grid-cols-2 gap-8 mb-12"><!-- Economic KPIs -->
+        <div class="glass-card rounded-xl p-8">
+         <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">💰</span> KPI Économiques</h3>
+         <div class="space-y-4">
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Artisans Revenue Growth</h4>
+           <p class="text-sm text-gray-300">Croissance annuelle YoY des artisans connectés</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Export Volumes</h4>
+           <p class="text-sm text-gray-300">Nombre de pays served, % export revenue</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">B2B Growth</h4>
+           <p class="text-sm text-gray-300">Transactions récurrentes, volume commandes B2B vs B2C</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Job Creation</h4>
+           <p class="text-sm text-gray-300">Emplois créés/maintenus, création nouveaux ateliers</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Local Added Value</h4>
+           <p class="text-sm text-gray-300">Revenue par territoire, contribution régionale GDP</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Production Relocation</h4>
+           <p class="text-sm text-gray-300">Projets relocalisés, investissements ateliers</p>
+          </div>
+         </div>
+        </div><!-- Social KPIs -->
+        <div class="glass-card rounded-xl p-8">
+         <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">👥</span> KPI Sociaux</h3>
+         <div class="space-y-4">
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Training Hours</h4>
+           <p class="text-sm text-gray-300">Heures/artisan, certifications obtenues (EPV, ISO, etc.)</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Geographic Inclusion</h4>
+           <p class="text-sm text-gray-300">Artisans zones rurales (&lt;3k habitants) + QPV</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Professional Integration</h4>
+           <p class="text-sm text-gray-300">Jeunes/demandeurs d'emploi recrutés, taux sortie positive</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Know-How Transmission</h4>
+           <p class="text-sm text-gray-300">Apprentices en formations traditionnelles, documentations ancestrales</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Storytelling Impact</h4>
+           <p class="text-sm text-gray-300">Biographies publiées, audience atteinte, engagement média</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Diversity</h4>
+           <p class="text-sm text-gray-300">% femmes, générations, origines dans écosystème</p>
+          </div>
+         </div>
+        </div><!-- Environmental KPIs -->
+        <div class="glass-card rounded-xl p-8">
+         <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">🌍</span> KPI Environnementaux</h3>
+         <div class="space-y-4">
+          <div class="bg-green-900 bg-opacity-30 rounded-lg p-4 border border-green-500">
+           <h4 class="font-bold neon-text-green mb-2">GHG Reduction Objective</h4>
+           <p class="text-lg font-bold text-white">-35% émissions carbone 2030</p>
+           <p class="text-xs text-gray-400">(vs 2015 baseline)</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Per Artisan/Workshop</h4>
+           <p class="text-sm text-gray-300">Tonnes CO2 évitées, réductions sources (énergie, transport, matières)</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Origin Traceability</h4>
+           <p class="text-sm text-gray-300">100% produits avec certification origine, blockchain (optionnel)</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Material Circularity</h4>
+           <p class="text-sm text-gray-300">% matières secondes/recyclées, design réparable, durée vie produit</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Waste Valorization</h4>
+           <p class="text-sm text-gray-300">Déchets manufacturés retournés pour valorisation</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Low-Carbon Delivery</h4>
+           <p class="text-sm text-gray-300">% livraisons modes écolo (électrique, vélo, groupées), km optimisés</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Renewable Energy</h4>
+           <p class="text-sm text-gray-300">% production énergie renouvelable, certificats d'origine</p>
+          </div>
+          <div class="bg-black bg-opacity-40 rounded-lg p-4">
+           <h4 class="font-bold text-teal-400 mb-2">Eco Certifications</h4>
+           <p class="text-sm text-gray-300">Bio, European Ecolabel, ISO 14001, GOTS, FSC, etc.</p>
+          </div>
+         </div>
+        </div><!-- Cultural & Technological KPIs -->
+        <div class="space-y-8"><!-- Cultural KPIs -->
+         <div class="glass-card rounded-xl p-8">
+          <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">🎨</span> KPI Culturels</h3>
+          <div class="space-y-4">
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Artisan Heritage Enhancement</h4>
+            <p class="text-sm text-gray-300">Métiers arts/crafts actifs, exposition média, partnerships muséums</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Immersive Experiences</h4>
+            <p class="text-sm text-gray-300">Content AR/VR créé, % produits 3D, virtual workshop tours</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Artisan Biographies</h4>
+            <p class="text-sm text-gray-300">Profiles publiés, archives techniques, transmissions documentées</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Intergenerational</h4>
+            <p class="text-sm text-gray-300">Ateliers multi-génération actifs, apprentices formés, programmes transmission</p>
+           </div>
+          </div>
+         </div><!-- Technological KPIs -->
+         <div class="glass-card rounded-xl p-8">
+          <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">⚡</span> KPI Technologiques</h3>
+          <div class="space-y-4">
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Process Digitalization</h4>
+            <p class="text-sm text-gray-300">% processus digitalisés (commandes, production, gestion, ventes)</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Software Adoption</h4>
+            <p class="text-sm text-gray-300">% ateliers équipés ERP/CRM, automation tasks</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">3D/AR Visualization</h4>
+            <p class="text-sm text-gray-300">% produits avec 3D interactif, VR/AR tools accessibles</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">API Integration</h4>
+            <p class="text-sm text-gray-300">Nombre APIs tierces connectées (paiement, logistique, marketing)</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">Industry 4.0 Tools</h4>
+            <p class="text-sm text-gray-300">% ateliers IoT/capteurs, machines connectées, analytics</p>
+           </div>
+           <div class="bg-black bg-opacity-40 rounded-lg p-4">
+            <h4 class="font-bold text-teal-400 mb-2">R&amp;D Investment</h4>
+            <p class="text-sm text-gray-300">Ratio dépense/revenue innovation, pilots technologiques</p>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div><!-- Institutional KPIs -->
+       <div class="glass-card rounded-xl p-8 mb-12">
+        <h3 class="text-2xl font-bold mb-6 neon-text-green flex items-center"><span class="text-3xl mr-3">🏛️</span> KPI Institutionnels</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+         <div class="bg-black bg-opacity-40 rounded-lg p-4">
+          <h4 class="font-bold text-teal-400 mb-2">Public Funding Access</h4>
+          <p class="text-sm text-gray-300">Applications soumises, taux succès, temps moyen octroi aide</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-lg p-4">
+          <h4 class="font-bold text-teal-400 mb-2">Regulatory Compliance</h4>
+          <p class="text-sm text-gray-300">Taux 100% conformité requirements publiques, audits réussis</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-lg p-4">
+          <h4 class="font-bold text-teal-400 mb-2">Carbon Strategy Alignment</h4>
+          <p class="text-sm text-gray-300">Conformité SNBC (Stratégie Bas-Carbone), contribution budgets territoriaux</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-lg p-4">
+          <h4 class="font-bold text-teal-400 mb-2">Productive Relocation</h4>
+          <p class="text-sm text-gray-300">Projets relocalisés soutenus, roadmap Gov priorities</p>
+         </div>
+         <div class="bg-black bg-opacity-40 rounded-lg p-4">
+          <h4 class="font-bold text-teal-400 mb-2">Compliance Tracking</h4>
+          <p class="text-sm text-gray-300">Dashboards temps réel, alertes non-conformité, reporting périodique</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-30"></div><!-- Architecture Sovereignty Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-6xl mx-auto">
+       <div class="glass-card rounded-2xl p-10 border-2 border-blue-500 neon-glow mb-12">
+        <h2 class="text-5xl font-bold text-center mb-8 neon-text-teal">🔒 Architecture <span class="text-blue-400">Souveraineté</span></h2>
+        <div class="grid md:grid-cols-3 gap-8 mb-8">
+         <div class="glass-card rounded-xl p-6 bg-blue-900 bg-opacity-20 border-2 border-blue-500">
+          <div class="text-center mb-4">
+           <div class="text-5xl mb-3">
+            🇫🇷
+           </div>
+           <h3 class="text-xl font-bold text-blue-400 mb-2">Hébergement France</h3>
+          </div>
+          <p class="text-gray-300 text-sm text-center">Données France : Hébergement <strong>SecNumCloud</strong> (certification État)</p>
+         </div>
+         <div class="glass-card rounded-xl p-6 bg-green-900 bg-opacity-20 border-2 border-green-500">
+          <div class="text-center mb-4">
+           <div class="text-5xl mb-3">
+            ✅
+           </div>
+           <h3 class="text-xl font-bold neon-text-green mb-2">Zéro Risque Légal</h3>
+          </div>
+          <p class="text-gray-300 text-sm text-center">Données officielles uniquement<br><strong>(APIs d'État)</strong></p>
+         </div>
+         <div class="glass-card rounded-xl p-6 bg-purple-900 bg-opacity-20 border-2 border-purple-500">
+          <div class="text-center mb-4">
+           <div class="mb-3 flex justify-center">
+            <svg width="64" height="64" viewbox="0 0 64 64"><defs>
+              <lineargradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+               <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+               <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+              </lineargradient>
+             </defs> <path d="M32 4 L56 14 L56 30 Q56 48 32 60 Q8 48 8 30 L8 14 Z" fill="rgba(168, 85, 247, 0.15)" stroke="url(#shieldGrad)" stroke-width="2.5" class="neon-glow" /> <circle cx="32" cy="32" r="8" fill="none" stroke="#d8b4fe" stroke-width="2.5" /> <rect x="30" y="32" width="4" height="10" fill="#a855f7" rx="1" /> <path d="M20 28 L28 36 M36 36 L44 28" stroke="#d8b4fe" stroke-width="2" stroke-linecap="round" />
+            </svg>
+           </div>
+           <h3 class="text-xl font-bold text-purple-400 mb-2">Protection Cloud Act</h3>
+          </div>
+          <p class="text-gray-300 text-sm text-center">À l'abri des lois extraterritoriales américaines</p>
+         </div>
+        </div>
+        <div class="bg-black bg-opacity-60 rounded-xl p-8 text-center border-2 border-teal-500">
+         <p class="text-2xl font-bold text-white mb-4">Un bien commun numérique.<br>
+          Un service public <span class="neon-text-teal">gratuit et ouvert</span>.</p>
+         <p class="text-xl text-gray-200">L'infrastructure de la <strong class="neon-text-green">confiance B2B pour l'Europe</strong>.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-teal-500 to-transparent opacity-30"></div><!-- CircularOS Ecosystem - Complete -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-7xl mx-auto">
+       <div class="text-center mb-12">
+        <h2 class="text-5xl font-bold mb-6 neon-text-teal">🌐 CircularOS : <span class="neon-text-green">L'Écosystème Complet</span></h2>
+        <p class="text-xl text-gray-300 max-w-4xl mx-auto">ImpactData n'est pas isolé. C'est le <strong class="neon-text-green">pilier central</strong> qui alimente tout l'écosystème.</p>
+       </div><!-- Ecosystem Grid -->
+       <div class="grid md:grid-cols-3 gap-8 mb-12"><!-- ImpactData - Current -->
+        <div class="glass-card rounded-xl p-6 border-2 border-green-500 bg-green-900 bg-opacity-20">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           ✅
+          </div>
+          <h3 class="text-2xl font-bold neon-text-green mb-2">ImpactData.fr</h3>
+          <div class="tier-badge mb-3">
+           Vous êtes ici
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>Certification RSE</strong><br>
+           L'API de la vérité écologique</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Score Risque, Passeports Produits, Preuves Officielles</p>
+         </div>
+        </div><!-- Achats.eco -->
+        <div class="glass-card rounded-xl p-6 border-2 border-purple-500">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           🛒
+          </div>
+          <h3 class="text-2xl font-bold text-purple-400 mb-2">Achats.eco</h3>
+          <div class="tier-badge mb-3" style="border-color: rgba(168, 85, 247, 0.5); color: #a855f7;">
+           Module Demande
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>Plateforme d'achats publics</strong><br>
+           Filtrage fournisseurs vertueux</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Distribution marchés, appels d'offres écologiques</p>
+         </div>
+        </div><!-- Fournisseurs.eco -->
+        <div class="glass-card rounded-xl p-6 border-2 border-teal-500">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           🏭
+          </div>
+          <h3 class="text-2xl font-bold text-teal-400 mb-2">Fournisseurs.eco</h3>
+          <div class="tier-badge mb-3">
+           Index Confiance
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>Annuaire dynamique</strong><br>
+           Visibility pour producteurs certifiés</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Référencement, profils vérifiés, connexion acheteurs</p>
+         </div>
+        </div><!-- Made.Paris -->
+        <div class="glass-card rounded-xl p-6 border-2 border-yellow-500">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           🛍️
+          </div>
+          <h3 class="text-2xl font-bold text-yellow-400 mb-2">Made.Paris</h3>
+          <div class="tier-badge mb-3" style="border-color: rgba(234, 179, 8, 0.5); color: #eab308;">
+           Marketplace Artisans
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>E-commerce artisanal</strong><br>
+           Badges confiance produits</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Traçabilité complète, storytelling artisan</p>
+         </div>
+        </div><!-- Smart.Paris -->
+        <div class="glass-card rounded-xl p-6 border-2 border-blue-500">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           🗺️
+          </div>
+          <h3 class="text-2xl font-bold text-blue-400 mb-2">Smart.Paris</h3>
+          <div class="tier-badge mb-3" style="border-color: rgba(59, 130, 246, 0.5); color: #3b82f6;">
+           Twin Numérique
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>Jumeau digital urbain</strong><br>
+           Visualisation impact territorial</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Cartographie temps réel, analytics territoire</p>
+         </div>
+        </div><!-- Life.Paris -->
+        <div class="glass-card rounded-xl p-6 border-2 border-pink-500">
+         <div class="text-center mb-4">
+          <div class="text-5xl mb-3">
+           🎮
+          </div>
+          <h3 class="text-2xl font-bold text-pink-400 mb-2">Life.Paris</h3>
+          <div class="tier-badge mb-3" style="border-color: rgba(236, 72, 153, 0.5); color: #ec4899;">
+           Gaming &amp; Education
+          </div>
+         </div>
+         <p class="text-gray-300 text-sm mb-4 text-center"><strong>Jeux pédagogiques</strong><br>
+           Données d'impact intégrées</p>
+         <div class="bg-black bg-opacity-40 rounded-lg p-3">
+          <p class="text-xs text-gray-400 text-center">Simulations, apprentissage, engagement citoyen</p>
+         </div>
+        </div>
+       </div><!-- System Philosophy -->
+       <div class="glass-card rounded-2xl p-10 neon-glow">
+        <div class="text-center mb-8">
+         <h3 class="text-3xl font-bold neon-text-teal mb-4">Un système où la donnée = <span class="neon-text-green">Liberté</span>, <span class="text-purple-400">Transparence</span> et <span class="text-blue-400">Résilience</span></h3>
+         <p class="text-xl text-gray-300">pour l'Europe</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+         <div class="bg-teal-900 bg-opacity-20 rounded-xl p-6 border border-teal-500 text-center">
+          <div class="text-4xl mb-3">
+           🔓
+          </div>
+          <h4 class="font-bold neon-text-teal text-lg mb-2">Liberté</h4>
+          <p class="text-sm text-gray-300">Accès démocratisé aux données d'État, indépendance des silos privés</p>
+         </div>
+         <div class="bg-green-900 bg-opacity-20 rounded-xl p-6 border border-green-500 text-center">
+          <div class="text-4xl mb-3">
+           👁️
+          </div>
+          <h4 class="font-bold neon-text-green text-lg mb-2">Transparence</h4>
+          <p class="text-sm text-gray-300">Traçabilité complète, preuves vérifiables, zéro greenwashing</p>
+         </div>
+         <div class="bg-blue-900 bg-opacity-20 rounded-xl p-6 border border-blue-500 text-center">
+          <div class="text-4xl mb-3">
+           💪
+          </div>
+          <h4 class="font-bold text-blue-400 text-lg mb-2">Résilience</h4>
+          <p class="text-sm text-gray-300">Souveraineté numérique, relocalisation industrielle, autonomie stratégique</p>
+         </div>
+        </div>
+       </div><!-- CTA Fournisseurs -->
+       <div class="mt-12 bg-gradient-to-r from-teal-900 to-green-900 bg-opacity-30 rounded-xl p-8 text-center border-2 border-teal-500">
+        <p class="text-2xl font-semibold text-white mb-4">🎯 Vous êtes <strong class="neon-text-teal">fournisseur</strong> ?</p>
+        <p class="text-lg text-gray-300 mb-6">Rendez-vous sur <strong>Fournisseurs.eco</strong> pour être référencé et certifié dans l'écosystème CircularOS</p><a href="https://fournisseurs.eco" target="_blank" rel="noopener noreferrer" class="inline-block bg-teal-600 hover:bg-teal-500 text-white font-bold py-4 px-10 rounded-lg transition-colors neon-glow text-lg"> → Aller sur Fournisseurs.eco </a>
+       </div>
+      </div>
+     </div>
+    </div><!-- Section Divider -->
+    <div class="py-2 bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-30"></div><!-- CTA Section -->
+    <div class="py-16 relative bg-black">
+     <div class="container mx-auto px-6">
+      <div class="max-w-2xl mx-auto">
+       <div class="glass-card rounded-2xl p-8 neon-glow">
+        <h2 id="cta-text" class="text-3xl font-bold text-center mb-6 neon-text-teal">Accédez gratuitement à l'infrastructure open source</h2>
+        <p class="text-center text-gray-300 mb-8">Inscrivez-vous pour recevoir vos accès API gratuits et rejoindre la communauté</p>
+        <div class="rounded-xl overflow-hidden"><iframe data-tally-src="https://tally.so/embed/ob6ByN?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1" loading="lazy" width="100%" height="300" frameborder="0" marginheight="0" marginwidth="0" title="Newsletter ImpactData.fr" style="border: none;"> </iframe>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Footer -->
+    <div class="bg-black py-8 border-t border-teal-900">
+     <div class="container mx-auto px-6">
+      <div class="text-center">
+       <p id="footer-text" class="text-gray-400 text-sm">product by <a href="https://circularos.eu" target="_blank" rel="noopener noreferrer" class="neon-text-teal hover:text-teal-300 transition-colors">CircularOS.eu</a></p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0a0e27",
+      accent_color_primary: "#14b8a6",
+      accent_color_secondary: "#10b981",
+      text_color: "#ffffff",
+      main_title: "ImpactData.fr",
+      hero_tagline: "L'API de la Vérité Écologique",
+      cta_text: "Accédez gratuitement à l'infrastructure open source",
+      footer_text: "product by CircularOS.eu"
+    };
+
+    async function onConfigChange(config) {
+      document.getElementById('main-title').innerHTML = `<span class="neon-text-teal">Impact</span>Data<span class="neon-text-teal">.fr</span>`;
+      
+      const heroTagline = document.getElementById('hero-tagline');
+      heroTagline.textContent = config.hero_tagline || defaultConfig.hero_tagline;
+      
+      document.getElementById('cta-text').textContent = config.cta_text || defaultConfig.cta_text;
+      
+      const footerEl = document.getElementById('footer-text');
+      const footerText = config.footer_text || defaultConfig.footer_text;
+      footerEl.innerHTML = footerText.replace('CircularOS.eu', '<a href="https://circularos.eu" target="_blank" rel="noopener noreferrer" class="neon-text-teal hover:text-teal-300 transition-colors">CircularOS.eu</a>');
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.accent_color_primary || defaultConfig.accent_color_primary,
+            set: (value) => {
+              config.accent_color_primary = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ accent_color_primary: value });
+            }
+          },
+          {
+            get: () => config.accent_color_secondary || defaultConfig.accent_color_secondary,
+            set: (value) => {
+              config.accent_color_secondary = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ accent_color_secondary: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["main_title", config.main_title || defaultConfig.main_title],
+        ["hero_tagline", config.hero_tagline || defaultConfig.hero_tagline],
+        ["cta_text", config.cta_text || defaultConfig.cta_text],
+        ["footer_text", config.footer_text || defaultConfig.footer_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Load Tally script
+    const tallyScript = document.createElement('script');
+    tallyScript.src = 'https://tally.so/widgets/embed.js';
+    tallyScript.async = true;
+    document.head.appendChild(tallyScript);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ae619994280698e',t:'MTc2NTgwMzM3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
